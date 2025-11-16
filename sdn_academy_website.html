@@ -1,0 +1,319 @@
+<!--
+SDN Academy - Single-file Website
+Features:
+- Home, About, Classes, Booking, Contact sections
+- Live session booking form (stores bookings in localStorage)
+- Simple calendar for picking date/time
+- Dummy payment integration placeholders (Stripe / PayPal) with instructions
+- Admin area (password: admin123) to view bookings and export CSV
+
+How to use:
+1. Save this file as sdn_academy_website.html
+2. Open in a browser. For payments, replace placeholders with your payment provider links or integrate a backend.
+3. To view bookings: open Admin -> enter password (admin123). Bookings are stored locally in the browser.
+
+Notes:
+- This is a front-end prototype. For real online payments and live session scheduling you should add a server/backend and secure payment integration (Stripe/PayPal/Razorpay) and a database.
+- Replace text, logos, and contact details with your real data.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SDN Academy - Tuition Classes</title>
+  <style>
+    :root{--accent:#0ea5a4;--bg:#f7fafc;--card:#ffffff}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;background:var(--bg);color:#0f172a}
+    header{background:linear-gradient(90deg,#06b6d4, #0ea5a4);color:white;padding:22px 16px}
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    nav{display:flex;gap:16px;align-items:center}
+    nav a{color:white;text-decoration:none;font-weight:600}
+    .hero{display:flex;gap:24px;align-items:center;justify-content:space-between;padding:40px 0}
+    .hero-left{max-width:620px}
+    .cta{background:var(--card);padding:10px 14px;border-radius:8px;display:inline-block;color:var(--accent);font-weight:700}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+    h1{margin:8px 0;font-size:28px}
+    p.lead{color:#334155}
+    .btn{display:inline-block;padding:10px 14px;border-radius:8px;background:var(--accent);color:white;text-decoration:none;font-weight:700}
+    section{padding:32px 0}
+    footer{padding:24px 0;color:#475569}
+    .form-row{display:flex;gap:8px}
+    input,select,textarea{padding:10px;border-radius:8px;border:1px solid #e2e8f0;font-size:14px;width:100%}
+    label{font-weight:600;margin-bottom:6px;display:block}
+    .small{font-size:13px;color:#64748b}
+    .sessions-list li{margin-bottom:8px}
+    .admin-panel{display:none}
+    .badge{display:inline-block;padding:6px 8px;border-radius:999px;background:#e6fffa;color:#064e3b;font-weight:700}
+    @media(max-width:720px){.hero{flex-direction:column;align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div style="font-weight:900;font-size:18px">SDN Academy</div>
+        <div style="flex:1"></div>
+        <a href="#home">Home</a>
+        <a href="#classes">Classes</a>
+        <a href="#booking">Book</a>
+        <a href="#contact">Contact</a>
+        <a href="#admin" style="background:rgba(255,255,255,0.12);padding:8px 10px;border-radius:8px">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="home" class="hero">
+      <div class="hero-left">
+        <div class="badge">Online & Offline Tuition</div>
+        <h1>SDN Academy — Trusted tuition for stronger results</h1>
+        <p class="lead">Live online sessions, recorded lessons, and in-person classes with experienced tutors. Book live sessions, pay online, and manage your bookings here.</p>
+        <div style="margin-top:12px">
+          <a class="btn" href="#booking">Book a Session</a>
+          <a class="cta" href="#classes">See Classes</a>
+        </div>
+      </div>
+      <div style="max-width:340px">
+        <div class="card">
+          <h3>Next live classes</h3>
+          <ul id="upcoming" class="sessions-list small">
+            <!-- populated by JS -->
+          </ul>
+          <div style="margin-top:12px;text-align:right"><small class="small">Timezone: Asia/Kolkata (IST)</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="classes">
+      <h2>Classes & Pricing</h2>
+      <div class="grid" style="margin-top:12px">
+        <div class="card">
+          <h3>Class 1: Physics (10th - 12th)</h3>
+          <p class="small">Live theory + problem solving. Weekly tests.</p>
+          <p><strong>Fee: ₹800 / session</strong></p>
+        </div>
+        <div class="card">
+          <h3>Class 2: Mathematics (8th - 12th)</h3>
+          <p class="small">Concepts, shortcuts, and practice.</p>
+          <p><strong>Fee: ₹700 / session</strong></p>
+        </div>
+        <div class="card">
+          <h3>Offline Tuition (Local)</h3>
+          <p class="small">Limited seats. Small batches.</p>
+          <p><strong>Fee: ₹1000 / session</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="booking">
+      <h2>Book a Live Session</h2>
+      <div class="grid" style="align-items:start">
+        <div class="card">
+          <form id="bookingForm">
+            <div>
+              <label for="name">Full name</label>
+              <input id="name" required placeholder="Your name">
+            </div>
+            <div style="margin-top:10px">
+              <label for="email">Email</label>
+              <input id="email" type="email" required placeholder="you@example.com">
+            </div>
+            <div style="margin-top:10px">
+              <label for="phone">Phone</label>
+              <input id="phone" placeholder="+91 9xxxxxxxxx" required>
+            </div>
+            <div style="margin-top:10px">
+              <label for="mode">Mode</label>
+              <select id="mode">
+                <option value="online">Online</option>
+                <option value="offline">Offline (Local)</option>
+              </select>
+            </div>
+            <div style="margin-top:10px">
+              <label for="classType">Class</label>
+              <select id="classType">
+                <option value="physics">Physics</option>
+                <option value="maths">Mathematics</option>
+                <option value="offline">Offline Tuition</option>
+              </select>
+            </div>
+            <div style="margin-top:10px">
+              <label for="date">Date</label>
+              <input id="date" type="date" required>
+            </div>
+            <div style="margin-top:10px">
+              <label for="time">Time</label>
+              <input id="time" type="time" required>
+            </div>
+            <div style="margin-top:10px">
+              <label for="notes">Notes (optional)</label>
+              <textarea id="notes" rows="2" placeholder="Any request or preferred topics"></textarea>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+              <button type="submit" class="btn">Proceed to Payment</button>
+              <div class="small">Or pay later at class</div>
+            </div>
+            <div id="formMsg" style="margin-top:10px"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Payment options</h3>
+          <p class="small">This template uses placeholders. Replace with your real payment links or integrate with Stripe/Razorpay/PayPal backend.</p>
+          <div style="margin-top:8px">
+            <strong>Quick test links (replace):</strong>
+            <ul class="small">
+              <li>Stripe Checkout: <code>REPLACE_WITH_STRIPE_CHECKOUT_SESSION_URL</code></li>
+              <li>PayPal Link: <code>REPLACE_WITH_PAYPAL_PAYMENT_LINK</code></li>
+            </ul>
+          </div>
+
+          <hr style="margin:12px 0">
+          <h4>Admin</h4>
+          <p class="small">View or export bookings locally.</p>
+          <a class="btn" href="#admin" id="openAdmin">Open Admin</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2>Contact</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>SDN Academy</h3>
+          <p class="small">Email: sdn.academy@example.com<br>Phone: +91 9XXXXXXXXX<br>Location: Your city</p>
+        </div>
+        <div class="card">
+          <h3>Follow-up</h3>
+          <p class="small">We will send homework, recordings, and reminders to booked students.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="admin" class="admin-panel card" style="margin-top:18px">
+      <h2>Admin - Bookings</h2>
+      <div id="adminArea">
+        <div style="margin-bottom:12px">
+          <label for="adminPass">Enter admin password</label>
+          <input id="adminPass" type="password">
+          <button id="adminLogin" class="btn" style="margin-left:8px">Login</button>
+        </div>
+        <div id="adminContent" style="display:none">
+          <button id="exportCsv" class="btn">Export CSV</button>
+          <button id="clearBookings" class="cta">Clear All Bookings</button>
+          <div id="bookingsList" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container small">© SDN Academy — Built with a free template. Replace this with your own domain and hosting when ready.</div>
+    </footer>
+  </main>
+
+  <script>
+    // Sample upcoming sessions (default)
+    const sampleSessions = [
+      {title: 'Physics - Mechanics', date: addDays(1), time: '06:00 PM'},
+      {title: 'Mathematics - Algebra', date: addDays(2), time: '05:00 PM'},
+      {title: 'Online Doubt Clearing', date: addDays(3), time: '07:00 PM'}
+    ];
+
+    function addDays(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+
+    function renderUpcoming(){
+      const ul=document.getElementById('upcoming'); ul.innerHTML='';
+      sampleSessions.forEach(s=>{
+        const li=document.createElement('li'); li.textContent = `${s.title} — ${s.date} • ${s.time}`; ul.appendChild(li);
+      });
+    }
+
+    renderUpcoming();
+
+    // Booking storage
+    function loadBookings(){ try{ return JSON.parse(localStorage.getItem('sdn_bookings')||'[]'); }catch(e){return[];} }
+    function saveBookings(b){ localStorage.setItem('sdn_bookings', JSON.stringify(b)); }
+
+    document.getElementById('bookingForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const name=document.getElementById('name').value.trim();
+      const email=document.getElementById('email').value.trim();
+      const phone=document.getElementById('phone').value.trim();
+      const mode=document.getElementById('mode').value;
+      const classType=document.getElementById('classType').value;
+      const date=document.getElementById('date').value;
+      const time=document.getElementById('time').value;
+      const notes=document.getElementById('notes').value.trim();
+
+      if(!name||!email||!phone||!date||!time){ showMsg('Please fill required fields','red'); return; }
+
+      const fee = (classType==='physics')?800:(classType==='maths')?700:1000;
+
+      const booking = {id:Date.now(), name, email, phone, mode, classType, date, time, notes, fee, paid:false, created: new Date().toISOString() };
+
+      // store booking locally
+      const all = loadBookings(); all.push(booking); saveBookings(all);
+
+      // For demo: provide a dummy payment flow using window.open with placeholder
+      const payNow = confirm(`Booking saved. Amount to pay: ₹${fee}. Click OK to open payment page (demo).`);
+      if(payNow){
+        // Replace this URL with your real payment checkout link or use a server to create Stripe Checkout session
+        const stripePlaceholder = 'https://example.com/stripe_checkout_session';
+        window.open(stripePlaceholder, '_blank');
+      }
+
+      showMsg('Booking saved locally. Check Admin -> Bookings to view.', 'green');
+      this.reset();
+    });
+
+    function showMsg(text,color='green'){
+      const el=document.getElementById('formMsg'); el.textContent=text; el.style.color=color;
+      setTimeout(()=>el.textContent='',4000);
+    }
+
+    // Admin logic
+    document.getElementById('openAdmin').addEventListener('click', ()=>{ document.getElementById('admin').style.display='block'; window.location.hash='admin'; });
+
+    document.getElementById('adminLogin').addEventListener('click', ()=>{
+      const pass = document.getElementById('adminPass').value;
+      if(pass==='admin123'){
+        document.getElementById('adminContent').style.display='block'; document.getElementById('adminPass').style.display='none'; document.getElementById('adminLogin').style.display='none'; renderBookings();
+      } else { alert('Incorrect password'); }
+    });
+
+    function renderBookings(){
+      const list = loadBookings(); const container=document.getElementById('bookingsList'); container.innerHTML='';
+      if(list.length===0){ container.textContent='No bookings yet'; return; }
+      list.slice().reverse().forEach(b=>{
+        const d=document.createElement('div'); d.className='card'; d.style.marginBottom='8px';
+        d.innerHTML = `<strong>${b.name}</strong> — ${b.classType} (${b.mode})<br><small>${b.date} ${b.time} • ₹${b.fee} • ${b.email} • ${b.phone}</small><div style="margin-top:6px"><em>${b.notes||''}</em></div>`;
+        container.appendChild(d);
+      });
+    }
+
+    document.getElementById('exportCsv').addEventListener('click', ()=>{
+      const bookings = loadBookings(); if(bookings.length===0){ alert('No bookings to export'); return; }
+      const rows = [['id','name','email','phone','mode','classType','date','time','fee','paid','created']];
+      bookings.forEach(b=> rows.push([b.id,b.name,b.email,b.phone,b.mode,b.classType,b.date,b.time,b.fee,b.paid,b.created]));
+      const csv = rows.map(r=> r.map(c=> '"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+      const blob = new Blob([csv],{type:'text/csv'}); const url = URL.createObjectURL(blob);
+      const a=document.createElement('a'); a.href=url; a.download='sdn_bookings.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('clearBookings').addEventListener('click', ()=>{
+      if(confirm('Clear all stored bookings? This cannot be undone.')){ localStorage.removeItem('sdn_bookings'); renderBookings(); alert('Bookings cleared'); }
+    });
+
+    // on load show upcoming sessions (and load any stored bookings count)
+    (function(){
+      renderUpcoming();
+      const b = loadBookings(); if(b.length>0){ const ul = document.getElementById('upcoming'); const li = document.createElement('li'); li.textContent = `${b.length} booking(s) in system`; ul.appendChild(li); }
+    })();
+
+  </script>
+</body>
+</html>
